@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Generation System</title>
+    <link rel="icon" href="data:,">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 30px;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            color: #4facfe;
+            border-bottom-color: #4facfe;
+        }
+        
+        .tab:hover {
+            color: #4facfe;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .content-preview {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .latex-code {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .upload-area {
+            border: 2px dashed #4facfe;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background: #e3f2fd;
+        }
+        
+        .upload-area.dragover {
+            border-color: #00f2fe;
+            background: #e3f2fd;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        
+        .agent-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .agent-card {
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+        
+        .agent-online {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .agent-offline {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Content Generation System</h1>
+            <p>Generate high-quality educational content using AI agents</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- Agent Status -->
+            <div id="agentStatus" class="agent-status"></div>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('generate')">📝 Generate Content</button>
+                <button class="tab" onclick="showTab('upload')">📤 Upload Resources</button>
+                <button class="tab" onclick="showTab('logs')">📋 System Logs</button>
+            </div>
+            
+            <!-- Generate Content Tab -->
+            <div id="generateTab" class="tab-content active">
+                <form id="contentForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="grade">Grade/Class:</label>
+                            <select id="grade" required>
+                                <option value="Grade 1">Grade 1</option>
+                                <option value="Grade 2">Grade 2</option>
+                                <option value="Grade 3">Grade 3</option>
+                                <option value="Grade 4">Grade 4</option>
+                                <option value="Grade 5">Grade 5</option>
+                                <option value="Grade 6">Grade 6</option>
+                                <option value="Grade 7">Grade 7</option>
+                                <option value="Grade 8">Grade 8</option>
+                                <option value="Grade 9">Grade 9</option>
+                                <option value="Grade 10" selected>Grade 10</option>
+                                <option value="Grade 11">Grade 11</option>
+                                <option value="Grade 12">Grade 12</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="subject">Subject:</label>
+                            <select id="subject" required>
+                                <option value="Mathematics" selected>Mathematics</option>
+                                <option value="Science">Science</option>
+                                <option value="Physics">Physics</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Biology">Biology</option>
+                                <option value="English">English</option>
+                                <option value="History">History</option>
+                                <option value="Geography">Geography</option>
+                                <option value="Computer Science">Computer Science</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="chapter">Chapter Name:</label>
+                            <input type="text" id="chapter" placeholder="e.g., Number Systems, Algebra" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="topic">Main Topic:</label>
+                            <input type="text" id="topic" placeholder="e.g., Introduction to Real Numbers" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contentType">Content Type:</label>
+                            <select id="contentType" required>
+                                <option value="Notes" selected>Notes</option>
+                                <option value="Material">Material</option>
+                                <option value="Exercise">Exercise</option>
+                                <option value="Examples">Examples</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="prepLevel">Preparation Level:</label>
+                            <select id="prepLevel" required>
+                                <option value="Basic">Basic</option>
+                                <option value="Intermediate" selected>Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="requirements">Additional Requirements (Optional):</label>
+                            <textarea id="requirements" rows="3" placeholder="e.g., Include visual examples, focus on problem-solving"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="generateBtn">🚀 Generate Content</button>
+                </form>
+                
+                <!-- Progress Bar -->
+                <div id="progressContainer" class="hidden">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div id="progressText" class="status loading">🔄 Generating content...</div>
+                </div>
+                
+                <!-- Results -->
+                <div id="results" class="result-section">
+                    <div id="resultStatus" class="status"></div>
+                    
+                    <div class="tabs">
+                        <button class="tab active" onclick="showResultTab('content')">📄 Content</button>
+                        <button class="tab" onclick="showResultTab('latex')">📝 LaTeX</button>
+                        <button class="tab" onclick="showResultTab('validation')">✅ Validation</button>
+                        <button class="tab" onclick="showResultTab('details')">📊 Details</button>
+                    </div>
+                    
+                    <div id="contentResult" class="tab-content active">
+                        <div id="contentPreview" class="content-preview"></div>
+                        <div id="sectionsPreview"></div>
+                    </div>
+                    
+                    <div id="latexResult" class="tab-content">
+                        <div id="latexCode" class="latex-code"></div>
+                        <button id="downloadLatex" class="btn" style="margin-top: 20px;">📥 Download LaTeX</button>
+                    </div>
+                    
+                    <div id="validationResult" class="tab-content">
+                        <div id="validationContent"></div>
+                    </div>
+                    
+                    <div id="detailsResult" class="tab-content">
+                        <div id="workflowDetails"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Upload Resources Tab -->
+            <div id="uploadTab" class="tab-content">
+                <div class="upload-area" id="uploadArea">
+                    <p>📤 Drag and drop files here or click to browse</p>
+                    <p style="margin-top: 10px; color: #666;">Supported formats: PDF, DOCX, TXT, MD (max 10MB)</p>
+                    <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" style="display: none;">
+                </div>
+                
+                <div id="uploadProgress" class="hidden">
+                    <div class="progress-bar">
+                        <div id="uploadProgressFill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div id="uploadStatus" class="status loading">📤 Uploading file...</div>
+                </div>
+                
+                <div id="uploadResults"></div>
+                
+                <div style="margin-top: 30px;">
+                    <button id="listUploads" class="btn">📁 List Uploaded Files</button>
+                    <div id="uploadsList" style="margin-top: 20px;"></div>
+                </div>
+            </div>
+            
+            <!-- System Logs Tab -->
+            <div id="logsTab" class="tab-content">
+                <h3>📋 System Operations Log</h3>
+                <button id="refreshLogs" class="btn" style="margin: 20px 0;">🔄 Refresh Logs</button>
+                <div id="systemLogs" class="latex-code" style="height: 500px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+    <script>
+        // Add favicon handling to prevent 404 error
+        const link = document.createElement('link');
+        link.rel = 'icon';
+        link.href = 'data:,';
+        document.head.appendChild(link);
+    </script>
+</body>
+</html>

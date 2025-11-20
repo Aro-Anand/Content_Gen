@@ -1,0 +1,139 @@
+"""
+Setup script for Content Generation System
+"""
+import os
+import sys
+import subprocess
+from pathlib import Path
+
+def check_python_version():
+    """Check if Python version is compatible"""
+    if sys.version_info < (3, 8):
+        print("❌ Python 3.8 or higher is required")
+        return False
+    print(f"✅ Python {sys.version_info.major}.{sys.version_info.minor} detected")
+    return True
+
+def install_dependencies():
+    """Install required dependencies"""
+    print("📦 Installing dependencies...")
+    try:
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
+        print("✅ Dependencies installed successfully")
+        return True
+    except subprocess.CalledProcessError as e:
+        print(f"❌ Failed to install dependencies: {e}")
+        return False
+
+def create_directories():
+    """Create necessary directories"""
+    print("📁 Creating directories...")
+    
+    directories = [
+        "database",
+        "output",
+        "temp",
+        "resources/pdfs"
+    ]
+    
+    for directory in directories:
+        Path(directory).mkdir(parents=True, exist_ok=True)
+    
+    # Create grade-specific directories
+    for grade in range(1, 13):
+        Path(f"resources/pdfs/grade_{grade}").mkdir(parents=True, exist_ok=True)
+    
+    print("✅ Directories created")
+
+def setup_environment():
+    """Setup environment configuration"""
+    print("⚙️ Setting up environment...")
+    
+    config_file = Path("config.env")
+    if not config_file.exists():
+        print("❌ config.env file not found")
+        print("Please copy config.env.example to config.env and update with your API keys")
+        return False
+    
+    # Check if OpenAI API key is set
+    with open(config_file, 'r') as f:
+        content = f.read()
+        if "your_openai_api_key_here" in content:
+            print("⚠️ Please update config.env with your actual OpenAI API key")
+            return False
+    
+    print("✅ Environment configuration looks good")
+    return True
+
+def run_initial_test():
+    """Run initial system test"""
+    print("🧪 Running initial system test...")
+    
+    try:
+        # Import main modules to check for issues
+        sys.path.append(str(Path(__file__).parent))
+        
+        from config.settings import settings
+        print("✅ Configuration module loaded")
+        
+        from database.vector_store import vector_store
+        print("✅ Vector store module loaded")
+        
+        from agents.client_agent import client_agent
+        print("✅ Agent modules loaded")
+        
+        from ui.streamlit_app import ContentGenerationUI
+        print("✅ UI module loaded")
+        
+        print("✅ All modules loaded successfully")
+        return True
+        
+    except ImportError as e:
+        print(f"❌ Import error: {e}")
+        return False
+    except Exception as e:
+        print(f"❌ Error during test: {e}")
+        return False
+
+def main():
+    """Main setup function"""
+    print("🚀 Setting up Content Generation System...")
+    print("=" * 50)
+    
+    # Check Python version
+    if not check_python_version():
+        return 1
+    
+    # Install dependencies
+    if not install_dependencies():
+        return 1
+    
+    # Create directories
+    create_directories()
+    
+    # Setup environment
+    if not setup_environment():
+        print("\n📝 Next steps:")
+        print("1. Update config.env with your OpenAI API key")
+        print("2. Run setup.py again")
+        return 1
+    
+    # Run initial test
+    if not run_initial_test():
+        return 1
+    
+    print("\n" + "=" * 50)
+    print("🎉 Setup completed successfully!")
+    print("\n📝 Next steps:")
+    print("1. Run the application:")
+    print("   python main.py")
+    print("\n2. Open your browser to:")
+    print("   http://localhost:8501")
+    print("\n3. Upload some PDF resources to get started")
+    print("\n4. Generate your first educational content!")
+    
+    return 0
+
+if __name__ == "__main__":
+    exit_code = main()
+    sys.exit(exit_code)

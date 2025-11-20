@@ -1,0 +1,54 @@
+# Sample Educational Content
+
+This is a sample text file that demonstrates the type of content that can be processed by the Content Generation System.
+
+## Mathematics - Grade 10 - Quadratic Equations
+
+### Introduction
+Quadratic equations are polynomial equations of degree 2. They have the general form:
+ax² + bx + c = 0
+
+Where:
+- a, b, and c are constants
+- a ≠ 0 (otherwise it would be linear)
+- x is the variable
+
+### Key Concepts
+
+1. **Standard Form**: ax² + bx + c = 0
+2. **Discriminant**: Δ = b² - 4ac
+3. **Nature of Roots**: 
+   - If Δ > 0: Two distinct real roots
+   - If Δ = 0: One repeated real root
+   - If Δ < 0: Two complex roots
+
+### Solution Methods
+
+#### 1. Factoring Method
+For equations that can be factored easily.
+Example: x² - 5x + 6 = 0
+Factor: (x - 2)(x - 3) = 0
+Solutions: x = 2 or x = 3
+
+#### 2. Quadratic Formula
+For any quadratic equation: x = (-b ± √(b² - 4ac)) / 2a
+
+#### 3. Completing the Square
+Rewrite the equation in the form (x - h)² = k
+
+### Practice Problems
+
+1. Solve: x² - 7x + 12 = 0
+2. Find the discriminant of: 2x² + 3x - 1 = 0
+3. Solve using quadratic formula: x² + 4x - 5 = 0
+
+### Real-World Applications
+
+- Projectile motion in physics
+- Profit maximization in economics
+- Area optimization problems
+- Engineering design calculations
+
+### Summary
+
+Quadratic equations are fundamental in algebra and have numerous applications. The three main solution methods each have their advantages depending on the specific equation structure.
